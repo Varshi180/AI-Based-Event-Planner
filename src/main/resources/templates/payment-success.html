@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Payment Successful - EventPlanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .success-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 550px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .success-header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+            animation: checkmark 0.8s ease-in-out;
+        }
+        @keyframes checkmark {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .success-header h2 { 
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .success-header p { 
+            opacity: 0.9; 
+            font-size: 16px;
+        }
+        .success-body { padding: 35px; }
+        .transaction-details {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .transaction-details h3 {
+            color: #11998e;
+            margin-bottom: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { 
+            color: #666; 
+            font-size: 14px;
+        }
+        .detail-value { 
+            font-weight: 600; 
+            color: #333;
+            text-align: right;
+        }
+        .amount-highlight {
+            background: #d4edda;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+            border: 2px solid #28a745;
+        }
+        .amount-highlight .label {
+            color: #155724;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .amount-highlight .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #155724;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+        .btn-secondary {
+            background: white;
+            color: #11998e;
+            border: 2px solid #11998e;
+        }
+        .btn-secondary:hover {
+            background: #f0f9f8;
+        }
+        .info-box {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            color: #004085;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .confirmation-email {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-header">
+            <div class="success-icon">✅</div>
+            <h2>Payment Successful!</h2>
+            <p>Your event booking is confirmed</p>
+        </div>
+        
+        <div class="success-body">
+            <div class="amount-highlight">
+                <div class="label">Amount Paid</div>
+                <div class="value">₹<span th:text="${payment.amount}">10000</span></div>
+            </div>
+            
+            <div class="transaction-details">
+                <h3>📄 Transaction Details</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Transaction ID:</span>
+                    <span class="detail-value" th:text="${payment.transactionId}">TXN123456</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Event Name:</span>
+                    <span class="detail-value" th:text="${event.eventName}">Wedding</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Event Date:</span>
+                    <span class="detail-value" th:text="${event.eventDate}">2024-12-25</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Method:</span>
+                    <span class="detail-value" th:text="${payment.paymentMethod}">UPI</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Status:</span>
+                    <span class="detail-value" style="color: #28a745;">✓ SUCCESS</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date & Time:</span>
+                    <span class="detail-value" th:text="${#temporals.format(payment.createdAt, 'dd-MM-yyyy HH:mm')}">20-11-2024 14:30</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="/customer/dashboard" class="btn btn-primary">
+                    🏠 Go to Dashboard
+                </a>
+                <a th:href="@{'/download/invoice'(paymentId=${payment.id})}" 
+                   class="btn btn-secondary" target="_blank">
+                    📥 Download Invoice
+                </a>
+            </div>
+            
+            <div class="info-box">
+                <strong>What's Next?</strong><br>
+                Your booking request has been sent to our admin team. 
+                You'll receive a confirmation once the admin approves your event.
+            </div>
+            
+            <div class="confirmation-email">
+                📧 A confirmation email has been sent to your registered email address
+            </div>
+        </div>
+    </div>
+</body>
+</html>

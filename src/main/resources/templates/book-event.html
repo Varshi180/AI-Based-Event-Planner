@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Event</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: 
+                linear-gradient(rgba(56,28,90,0.18), rgba(102,126,234,0.44)), 
+                url('/images/background_booking.jpg') no-repeat center center fixed;
+            background-size: cover;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .form-container {
+            background: rgba(255,255,255,0.93);
+            max-width: 600px;
+            width: 100%;
+            padding: 2.5rem;
+            border-radius: 18px;
+            box-shadow: 0 10px 32px 2px rgba(51, 45, 92, 0.09);
+        }
+        h2 {
+            text-align: center;
+            color: #5a3fd2;
+            margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+        }
+        .form-group { margin-bottom: 1.1rem; }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #3c286c;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #b5a7d3;
+            border-radius: 7px;
+            font-size: 15px;
+            margin-top: 1px;
+            font-family: inherit;
+            background: #f4f1fa;
+            transition: border .2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #764ba2;
+            background: #f7f7ff;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 17px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(80deg, #7f09ff 0%, #667eea 100%);
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 1.1rem;
+        }
+        .back-link a { color: #764ba2; text-decoration: none; font-weight: bold; }
+        .info-blur {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 8px;
+            background: #ede9fb;
+            padding: 5px 8px;
+            border-left: 4px solid #7b6fd5;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>📅 Book Your Event</h2>
+        <form th:action="@{/customer/book-event}" method="post" th:object="${event}">
+            <div class="form-group">
+                <label>Full Name:</label>
+                <input type="text" th:field="*{customerUsername}" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+                <label>Choose Event Type:</label>
+                <select th:field="*{eventType}" required>
+                    <option value="">Select Event Type</option>
+                    <option value="Wedding">💍 Wedding (₹50,000)</option>
+                    <option value="Birthday">🎂 Birthday (₹15,000)</option>
+                    <option value="Corporate">💼 Corporate (₹30,000)</option>
+                    <option value="Conference">🎤 Conference (₹40,000)</option>
+                    <option value="Other">🎉 Other (₹10,000)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Event Name:</label>
+                <input type="text" th:field="*{eventName}" required>
+            </div>
+            <div class="form-group">
+                <label>Event Date:</label>
+                <input type="date" th:field="*{eventDate}" required id="eventDate">
+                <small style="color: #666; font-size: 12px;">Select a future date</small>
+            </div>
+            <div class="form-group">
+                <label>Services (Add-ons):</label>
+                <input type="text" th:field="*{description}" placeholder="e.g. Catering, Photography, Decoration">
+            </div>
+            <div class="form-group">
+                <label>Customize Your Package:</label>
+                <textarea th:field="*{customizePackage}" placeholder="Describe any custom requests..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Venue:</label>
+                <input type="text" th:field="*{venue}" placeholder="e.g., Grand Hall, City Center" required>
+            </div>
+            <div class="form-group info-blur">
+                <b>Payment:</b> Payment details and schedule will be discussed & confirmed after admin approval.
+            </div>
+            <button type="submit">Book Event</button>
+        </form>
+        <div class="back-link">
+            <a href="/customer/dashboard">← Back to Dashboard</a>
+        </div>
+    </div>
+    
+    <script>
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('eventDate').setAttribute('min', today);
+        
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const eventDate = document.getElementById('eventDate').value;
+            const selectedDate = new Date(eventDate);
+            const currentDate = new Date();
+            currentDate.setHours(0, 0, 0, 0);
+            
+            if (selectedDate < currentDate) {
+                e.preventDefault();
+                alert('⚠️ Please select a future date for your event!');
+                return false;
+            }
+            
+            const eventName = document.querySelector('input[name="eventName"]').value.trim();
+            if (eventName.length < 3) {
+                e.preventDefault();
+                alert('⚠️ Event name must be at least 3 characters long!');
+                return false;
+            }
+            
+            return true;
+        });
+    </script>
+    <script src="/dark-mode.js"></script>
+</body>
+</html>

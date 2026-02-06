@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Reviews - EventPlanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .header h1 { 
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #f5576c;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .events-grid {
+            display: grid;
+            gap: 20px;
+        }
+        .event-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .event-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .event-info p {
+            color: #666;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        .event-date {
+            color: #f5576c;
+            font-weight: 600;
+        }
+        .review-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .review-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+        .reviewed-badge {
+            padding: 10px 20px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .no-events {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 10px;
+            color: #999;
+        }
+        .no-events p {
+            font-size: 18px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/customer/dashboard" class="back-link">← Back to Dashboard</a>
+        
+        <div class="header">
+            <h1>⭐ My Completed Events & Reviews</h1>
+            <p>Write reviews for your completed events</p>
+        </div>
+        
+        <div class="events-grid" th:if="${!completedEvents.isEmpty()}">
+            <div class="event-card" th:each="event : ${completedEvents}">
+                <div class="event-info">
+                    <h3 th:text="${event.eventName}">Wedding Event</h3>
+                    <p><strong>Type:</strong> <span th:text="${event.eventType}">Wedding</span></p>
+                    <p><strong>Date:</strong> <span class="event-date" th:text="${event.eventDate}">2024-11-01</span></p>
+                    <p><strong>Venue:</strong> <span th:text="${event.venue}">Grand Hall</span></p>
+                </div>
+                <div>
+                    <a th:if="${event.status == 'PAID'}" 
+                       th:href="@{/review/add(eventId=${event.id})}"
+                       class="review-btn">
+                        ⭐ Write Review
+                    </a>
+                    <span th:if="${event.status == 'REVIEWED'}" class="reviewed-badge">
+                        ✓ Already Reviewed
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="no-events" th:if="${completedEvents.isEmpty()}">
+            <div style="font-size: 60px;">📅</div>
+            <p>No completed events yet</p>
+            <p style="font-size: 14px; color: #999;">Events will appear here after their date has passed</p>
+        </div>
+    </div>
+</body>
+</html>

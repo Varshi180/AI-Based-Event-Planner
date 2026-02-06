@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Dashboard</title>
+    <style>
+        body { margin:0; font-family: Arial,sans-serif; background: #ede9fb; }
+        .navbar {
+            background: #fff; color: #7957c7; height: 56px;
+            display: flex; align-items:center; justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(120,100,200,0.09);
+            padding: 0 26px; position:sticky;top:0;z-index:100;
+        }
+        .navbar .title { font-size: 1.3rem; font-weight:bold; color: #6c47b7;}
+        .navbar .hamburger {
+            font-size: 2rem; cursor: pointer; border: none; background: none; color: #6c47b7;
+        }
+        .sidebar-nav {
+            position:fixed; top:0; left:-270px; width:240px; max-width:85vw; height:100vh; background:#6c47b7; color:#fff;
+            box-shadow: 4px 0 14px rgba(100,80,190,0.15); z-index: 202;
+            transition: left .31s; padding-top:56px; display: flex; flex-direction: column;
+        }
+        .sidebar-nav.open { left:0; }
+        .sidebar-nav .profile-section {
+            padding: 22px 30px 18px 22px; border-bottom: 1px solid #7957c7; background:#613bb0;
+        }
+        .sidebar-nav .profile-section label { display:block;color:#ebd9fc;margin-bottom:8px;}
+        .sidebar-nav .profile-section button {margin-top:8px; background:#fff; color:#6c47b7;border:none;padding:6px 15px;border-radius:5px;cursor: pointer;}
+        .sidebar-nav .menu {list-style:none; padding:0; margin:0;}
+        .sidebar-nav .menu li {
+            padding: 19px 28px; font-size: 1.08rem; cursor: pointer;
+            border-bottom: 1px solid #7957c7; transition:background .14s;
+        }
+        .sidebar-nav .menu li:hover { background: #5a3fc7; }
+        .sidebar-backdrop {
+            display:none; position:fixed;top:0;left:0;width:100vw;height:100vh;
+            background:rgba(60,40,100,0.32);z-index:201;transition:opacity .2s;
+        }
+        .sidebar-nav.open ~ .sidebar-backdrop { display:block;}
+        .page-content { margin-top:56px; padding:2.3rem 1rem;}
+        @media (max-width:575px) {
+            .sidebar-nav { width:80vw; max-width:99vw;}
+            .page-content { padding:1rem;}
+        }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);}
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left;}
+        th { background: #667eea; color: white; font-weight: 600;}
+        .section-title { color: #764ba2; margin-top: 2.5rem; margin-bottom: 12px;}
+        .status-badge {
+            display: inline-block; padding: 5px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 600;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-paid { background: #d4edda; color: #155724; }
+        .status-approved { background: #d1ecf1; color: #0c5460; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .status-pending_payment { background: #ffeaa7; color: #d63031; }
+        .status-reviewed { background: #d4edda; color: #155724; }
+        .quick-actions {
+            display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 12px 24px; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            text-decoration: none; display: inline-block;
+            transition: transform 0.2s;
+        }
+        .action-btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-secondary { background: white; color: #667eea; border: 2px solid #667eea; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <button class="hamburger" onclick="openSidebar()">&#9776;</button>
+        <span class="title">Customer Dashboard</span>
+    </div>
+    <div class="sidebar-nav" id="sidebar">
+        <div class="profile-section">
+            <label>User: <span th:text="${username}"></span></label>
+            <button onclick="window.location='/profile'">Profile Details</button>
+            <button onclick="window.location='/profile/edit'">Update Profile</button>
+        </div>
+        <ul class="menu">
+            <li onclick="window.location='/customer/dashboard'">🏠 Home</li>
+            <li onclick="window.location='/customer/book-event'">📅 Create Event</li>
+            <li onclick="window.location='/event-timeline'">📍 Event Timeline</li>
+            <li onclick="window.location='/customer/my-reviews'">⭐ My Reviews</li>
+            <li onclick="window.location='/ai-suggestions'">🤖 AI Suggestions</li>
+            <li onclick="window.location='/enquiry'">❓ Enquiry</li>
+            <li onclick="window.location='/logout'">🚪 Logout</li>
+        </ul>
+    </div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
+    <div class="page-content">
+        <h2>Welcome, <span th:text="${username}"></span>! 👋</h2>
+        <p th:if="${message}" style="color:green; font-weight:bold; background:#d4edda; padding:12px; border-radius:8px;" th:text="${message}"></p>
+        <p th:if="${errorMessage}" style="color:#721c24; font-weight:bold; background:#f8d7da; padding:12px; border-radius:8px;" th:text="${errorMessage}"></p>
+        
+        <div class="quick-actions">
+            <a href="/customer/book-event" class="action-btn btn-primary">📅 Book New Event</a>
+            <a href="/event-timeline" class="action-btn btn-secondary">📍 View Timeline</a>
+            <a href="/enquiry" class="action-btn btn-secondary">💬 Submit Enquiry</a>
+        </div>
+        
+        <h3 class="section-title">📋 Your Event Bookings</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Package</th>
+                    <th>Date</th>
+                    <th>Venue</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="event : ${events}">
+                    <td th:text="${event.eventName}">Birthday Party</td>
+                    <td th:text="${event.eventType}">Gold</td>
+                    <td th:text="${event.eventDate}">2025-10-20</td>
+                    <td th:text="${event.venue}">Grand Hall</td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${event.status == 'PAID'} ? 'status-paid' : 
+                                             (${event.status == 'APPROVED'} ? 'status-approved' : 
+                                             (${event.status == 'REJECTED'} ? 'status-rejected' : 
+                                             (${event.status == 'REVIEWED'} ? 'status-approved' :
+                                             (${event.status == 'PENDING_PAYMENT'} ? 'status-pending_payment' : 'status-pending'))))"
+                              th:text="${event.status}">PENDING</span>
+                    </td>
+                    <td>
+                        <!-- Pending: Waiting for admin approval -->
+                        <span th:if="${event.status == 'PENDING'}" 
+                              style="color: #856404; font-weight: 600;">
+                            ⏳ Awaiting Admin Approval
+                        </span>
+                        
+                        <!-- Approved: Show Pay Now button -->
+                        <a th:if="${event.status == 'APPROVED'}" 
+                           th:href="@{/payment(eventId=${event.id})}"
+                           class="action-btn btn-primary"
+                           style="padding: 8px 16px; font-size: 13px; background: #28a745;">
+                            💳 Pay Now
+                        </a>
+                        
+                        <!-- Paid: Show different message based on event date -->
+                        <span th:if="${event.status == 'PAID'}" 
+                              style="color: #28a745; font-weight: 600;">
+                            ✓ Payment Complete
+                        </span>
+                        
+                        <!-- Reviewed: Show completed status -->
+                        <span th:if="${event.status == 'REVIEWED'}" 
+                              style="color: #28a745; font-weight: 600;">
+                            ✓ Reviewed
+                        </span>
+                        
+                        <!-- Rejected: Show rejection -->
+                        <span th:if="${event.status == 'REJECTED'}" 
+                              style="color: #721c24; font-weight: 600;">
+                            ✗ Rejected by Admin
+                        </span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(events)}">
+                    <td colspan="6" style="text-align:center; color:#999;">No bookings yet.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3 class="section-title">Your Help Desk Enquiries & Admin Replies</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date/Time</th>
+                    <th>Your Message</th>
+                    <th>Status</th>
+                    <th>Admin Reply</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="enquiry : ${enquiries}">
+                    <td th:text="${#dates.format(enquiry.id, 'yyyy-MM-dd HH:mm')}">-</td>
+                    <td th:text="${enquiry.message}">-</td>
+                    <td th:text="${enquiry.status}">-</td>
+                    <td>
+                        <span th:if="${enquiry.response != null and enquiry.response != ''}"
+                              th:text="${enquiry.response}"
+                              style="color: #4caf50; font-weight: bold;"></span>
+                        <span th:unless="${enquiry.response != null and enquiry.response != ''}"
+                              style="color: #aaa;">No reply yet</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(enquiries)}">
+                    <td colspan="4" style="text-align:center;color:#998;">No help desk enquiries yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <script>
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('sidebar-backdrop').style.display = 'block';
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebar-backdrop').style.display = 'none';
+        }
+        document.addEventListener('keydown', function(e){
+            if(e.key==='Escape'){ closeSidebar(); }
+        });
+    </script>
+    <script src="/dark-mode.js"></script>
+</body>
+</html>

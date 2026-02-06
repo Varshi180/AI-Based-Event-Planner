@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Enquiry - Event Planner Help Desk</title>
+    <style>
+        body { font-family: Arial,sans-serif; background: linear-gradient(135deg, #7f53ac 0%, #647dee 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .form-container { background: white; padding: 2rem; border-radius: 14px; box-shadow: 0 8px 30px rgba(100,100,120,0.09); min-width: 350px; width: 100%; max-width: 390px; }
+        h2 { text-align: center; color: #6c47b7; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1rem; }
+        label { display:block; margin-bottom: 0.5rem; color: #3c286c; font-weight: bold; letter-spacing: .5px;}
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; background: #f6f3ff;}
+        textarea { min-height: 70px; resize: vertical;}
+        button { width: 100%; padding: 12px; background: #6c47b7; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; margin-top: 1rem;}
+        button:hover { background: #764ba2;}
+        .success-message { color: #4caf50; margin-bottom: 1rem; text-align: center; }
+        .check-link { margin-top: 10px; text-align: center; }
+        .check-link a { color: #5a3fd2; font-weight: bold; text-decoration: underline; }
+        .back-btn { background: #6c757d; margin-bottom: 1rem; }
+        .back-btn:hover { background: #5a6268; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <button class="back-btn" onclick="window.location='/customer/dashboard'">← Back to Dashboard</button>
+        <h2>❓ Enquiry / Help Desk</h2>
+        <div th:if="${message}" class="success-message" th:text="${message}"></div>
+        <!-- Show view replies link if message exists -->
+        <div th:if="${message != null and customerEmail != null}" class="check-link">
+            <a th:href="@{/enquiry/status(email=${customerEmail})}">View Your Previous Enquiries & Replies</a>
+        </div>
+        <form th:action="@{/enquiry}" method="post" th:object="${enquiry}">
+            <div class="form-group">
+                <label>Your Name:</label>
+                <input type="text" th:field="*{name}" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+                <label>Your Email:</label>
+                <input type="email" th:field="*{email}" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label>Ask Anything:</label>
+                <textarea th:field="*{message}" placeholder="Type your question or doubt for the admin..." required></textarea>
+            </div>
+            <button type="submit">Send Enquiry</button>
+        </form>
+    </div>
+</body>
+</html>

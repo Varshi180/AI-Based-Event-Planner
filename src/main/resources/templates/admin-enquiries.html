@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Enquiries</title>
+    <style>
+        body { font-family: Arial; background: #ede4ff; }
+        table { width: 85%; margin: 50px auto; border-collapse: collapse; background: #fff3f6; box-shadow: 0 2px 8px #bebebe;}
+        th, td { padding: 12px 18px; border-bottom: 1px solid #ba97ee; text-align: left;}
+        th { background: #8851b8; color: #fff;}
+        tr:hover { background: #f1e5ff; }
+        .replied { color: #3ab86c; font-weight: bold; }
+        .pending { color: #ba3646; font-weight: bold; }
+        .reply-btn { background:#8851b8;color:#fff;padding:5px 20px;border:none; border-radius:2px; cursor:pointer;}
+        .back-btn { 
+            background: #8851b8; color: white; border: none; padding: 10px 20px; 
+            border-radius: 8px; cursor: pointer; font-weight: 600; margin: 20px auto; 
+            display: block; text-decoration: none; text-align: center; width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <a href="/admin/dashboard" class="back-btn">← Back to Dashboard</a>
+    <h2 style="text-align:center;margin-top:20px;">All Customer Enquiries</h2>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>User Email</th>
+            <th>Message</th>
+            <th>Status</th>
+            <th>Admin Reply</th>
+        </tr>
+        <tr th:each="e : ${enquiries}">
+            <td th:text="${e.id}"></td>
+            <td th:text="${e.email}"></td>
+            <td th:text="${e.message}"></td>
+            <td>
+                <span th:if="${e.status=='RESPONDED'}" class="replied">RESPONDED</span>
+                <span th:unless="${e.status=='RESPONDED'}" class="pending">PENDING</span>
+            </td>
+            <td>
+                <span th:if="${e.status=='RESPONDED'}" th:text="${e.response}"></span>
+                <form th:if="${e.status!='RESPONDED'}" th:action="@{'/admin/enquiries/reply/' + ${e.id}}" method="post" style="display:inline;">
+                    <input type="text" name="response" placeholder="Type reply..." required>
+                    <button class="reply-btn" type="submit">Reply</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+    <script src="/dark-mode.js"></script>
+</body>
+</html>

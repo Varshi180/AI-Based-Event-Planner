@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <style>
+        body { margin:0; font-family: Arial,sans-serif; background: #f5f5f5; }
+        .navbar {
+            background: #fff; color: #7957c7; height: 56px;
+            display: flex; align-items:center; justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(120,100,200,0.09);
+            padding: 0 26px; position:sticky;top:0;z-index:100;
+        }
+        .navbar .title { font-size: 1.3rem; font-weight:bold; color: #6c47b7;}
+        .navbar .hamburger {
+            font-size: 2rem; cursor: pointer; border: none; background: none; color: #6c47b7;
+        }
+        .sidebar-nav {
+            position:fixed; top:0; left:-270px; width:240px; max-width:85vw; height:100vh; background:#6c47b7; color:#fff;
+            box-shadow: 4px 0 14px rgba(100,80,190,0.15); z-index: 202;
+            transition: left .31s; padding-top:56px; display: flex; flex-direction: column;
+        }
+        .sidebar-nav.open { left:0; }
+        .sidebar-nav .profile-section {
+            padding: 22px 30px 18px 22px; border-bottom: 1px solid #7957c7; background:#613bb0;
+        }
+        .sidebar-nav .profile-section label { display:block;color:#ebd9fc;margin-bottom:8px;}
+        .sidebar-nav .profile-section button {margin-top:8px; background:#fff; color:#6c47b7;border:none;padding:6px 15px;border-radius:5px;cursor: pointer;}
+        .sidebar-nav .menu {list-style:none; padding:0; margin:0;}
+        .sidebar-nav .menu li {
+            padding: 19px 28px; font-size: 1.08rem; cursor: pointer;
+            border-bottom: 1px solid #7957c7; transition:background .14s;
+        }
+        .sidebar-nav .menu li:hover { background: #5a3fc7; }
+        .sidebar-backdrop {
+            display:none; position:fixed;top:0;left:0;width:100vw;height:100vh;
+            background:rgba(60,40,100,0.32);z-index:201;transition:opacity .2s;
+        }
+        .sidebar-nav.open ~ .sidebar-backdrop { display:block;}
+        .page-content { margin-top:56px; padding:2.3rem 1rem;}
+        @media (max-width:575px) {
+            .sidebar-nav { width:80vw; max-width:99vw;}
+            .page-content { padding:1rem;}
+        }
+        .section { background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .section h3 { margin-bottom: 1rem; color: #333; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #764ba2; color: white; }
+        .actions button { padding: 6px 12px; margin-right: 5px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .approve { background: #4caf50; color: white; }
+        .reject { background: #f44336; color: white; }
+        .approve:hover { background: #45a049; }
+        .reject:hover { background: #da190b; }
+        .status { padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; }
+        .status.pending { background: #ffc107; color: white; }
+        .status.approved { background: #4caf50; color: white; }
+        .status.rejected { background: #f44336; color: white; }
+        .success { background: #4caf50; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; }
+        .notification-bar {
+            position: fixed; top: 90px; right: 32px; width: 260px; background: white; border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(141, 102, 234, 0.11); padding: 1rem 1.1rem; z-index: 99;
+        }
+        .notification-bar h4 { margin-top: 0; font-size: 1.15rem; color: #764ba2; }
+        .notification-item {
+            margin: 11px 0; font-size: 1rem; color: #333; display: flex; align-items: center; justify-content: space-between;
+        }
+        .notif-badge {
+            background: #764ba2; color: #fff; padding: 3px 13px; font-weight: bold; border-radius: 20px; font-size: .98rem;
+        }
+        .reply-form input[type="text"] {
+            width: 150px; padding: 5px 8px; margin-right: 5px; border: 1px solid #a290d2; border-radius: 5px;
+        }
+        .reply-form button {
+            background: #667eea; color: #fff; border: none; border-radius: 5px; padding: 5px 13px;
+            font-size: 13px; cursor: pointer; font-weight: bold; margin-left: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <button class="hamburger" onclick="openSidebar()">&#9776;</button>
+        <span class="title">Admin Dashboard</span>
+    </div>
+    <div class="sidebar-nav" id="sidebar">
+        <div class="profile-section">
+            <label>Admin: <span th:text="${username}"></span></label>
+            <button onclick="window.location='/profile'">Profile Details</button>
+            <button onclick="window.location='/profile/edit'">Update Profile</button>
+        </div>
+        <ul class="menu">
+            <li onclick="window.location='/admin/dashboard'">🏠 Home</li>
+            <li onclick="window.location='/admin/bookings'">📅 Bookings</li>
+            <li onclick="window.location='/admin/payments'">💰 Payments</li>
+            <li onclick="window.location='/admin/reviews'">⭐ Reviews</li>
+            <li onclick="window.location='/admin/enquiries'">💬 Enquiries</li>
+            <li onclick="window.location='/admin/analytics'">📊 Analytics</li>
+            <li onclick="window.location='/admin/venue-availability'">📅 Venue Availability</li>
+            <li onclick="window.location='/logout'">🚪 Logout</li>
+        </ul>
+    </div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
+    <div class="page-content">
+        <div class="notification-bar">
+            <h4>📊 Quick Stats</h4>
+            <div class="notification-item">
+                Total Events
+                <span class="notif-badge" th:text="${totalEvents}">0</span>
+            </div>
+            <div class="notification-item">
+                Pending
+                <span class="notif-badge" th:text="${#lists.size(pendingEvents)}">0</span>
+            </div>
+            <div class="notification-item">
+                Payments
+                <span class="notif-badge" th:text="${totalPayments}">0</span>
+            </div>
+            <div class="notification-item" style="flex-direction: column; align-items: flex-start;">
+                <span style="font-size: 0.9rem; color: #666;">Total Revenue</span>
+                <span style="font-size: 1.2rem; font-weight: bold; color: #28a745;">
+                    ₹<span th:text="${#numbers.formatDecimal(totalRevenue, 0, 0)}">0</span>
+                </span>
+            </div>
+        </div>
+        <div class="container">
+            <div class="welcome">
+                <h2>Welcome Admin, <span th:text="${username}">Admin</span>! 👨‍💼</h2>
+                <p>Manage event enquiries and approve customer event bookings</p>
+            </div>
+            <div th:if="${param.approved}" class="success">
+                Event approved successfully!
+            </div>
+            <div th:if="${param.rejected}" class="success" style="background: #f44336;">
+                Event rejected successfully!
+            </div>
+            <!-- Enquiries with Reply -->
+            <div class="section">
+                <h3>❓ Customer Enquiries</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                            <th>Reply</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="enquiry : ${enquiries}">
+                            <td th:text="${enquiry.name}">Name</td>
+                            <td th:text="${enquiry.email}">Email</td>
+                            <td th:text="${enquiry.message}">Enquiry text</td>
+                            <td th:text="${enquiry.status}">NEW</td>
+                            <td>
+                                <span th:if="${enquiry.response != null and enquiry.response != ''}" th:text="${enquiry.response}" style="color:green;font-weight:bold;"></span>
+                                <span th:if="${enquiry.response != null and enquiry.response != ''}" style="color:#4caf50; font-weight:bold; margin-left:10px;">SENT</span>
+                                <form th:if="${enquiry.response == null or enquiry.response == ''}"
+                                      th:action="@{/admin/enquiries/reply/{id}(id=${enquiry.id})}"
+                                      method="post" class="reply-form" style="display:inline;">
+                                    <input type="text" name="response" placeholder="Type reply..." required>
+                                    <button type="submit">Send</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(enquiries)}">
+                            <td colspan="5" style="text-align: center; color: #999;">No new enquiries</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pending Approvals -->
+            <div class="section">
+                <h3>⏳ Pending Event Approvals</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Event Name</th>
+                            <th>Package</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Service</th>
+                            <th>Customize</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="event : ${pendingEvents}">
+                            <td th:text="${event.customerUsername}">customer1</td>
+                            <td th:text="${event.eventName}">Birthday Party</td>
+                            <td th:text="${event.eventType}">Silver</td>
+                            <td th:text="${event.eventDate}">2025-11-01</td>
+                            <td th:text="${event.venue}">Grand Hall</td>
+                            <td th:text="${event.description}">Catering</td>
+                            <td th:text="${event.customizePackage}">Custom decor</td>
+                            <td class="actions">
+                                <form th:action="@{/admin/approve/{id}(id=${event.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="approve">✓ Approve</button>
+                                </form>
+                                <form th:action="@{/admin/reject/{id}(id=${event.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="reject">✗ Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(pendingEvents)}">
+                            <td colspan="8" style="text-align: center; color: #999;">No pending events</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script>
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('sidebar-backdrop').style.display = 'block';
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebar-backdrop').style.display = 'none';
+        }
+        document.addEventListener('keydown', function(e){
+            if(e.key==='Escape'){ closeSidebar(); }
+        });
+    </script>
+    <script src="/dark-mode.js"></script>
+</body>
+</html>

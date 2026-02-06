@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Bookings / Approved Events</title>
+    <style>
+        body { font-family: Arial; background: #ede4ff; }
+        table { width: 85%; margin: 50px auto; border-collapse: collapse; background: #fff3f6; box-shadow: 0 2px 8px #bebebe; }
+        th, td { padding: 12px 18px; border-bottom: 1px solid #ba97ee; text-align: left;}
+        th { background: #8851b8; color: #fff;}
+        tr:hover { background: #f1e5ff;}
+        .status-approved { color: #fff; background: #3ab86c; padding: 3px 12px; border-radius: 15px;}
+        .back-btn { 
+            background: #8851b8; color: white; border: none; padding: 10px 20px; 
+            border-radius: 8px; cursor: pointer; font-weight: 600; margin: 20px auto; 
+            display: block; text-decoration: none; text-align: center; width: 200px;
+        }
+    </style>
+</head>
+<body>
+<a href="/admin/dashboard" class="back-btn">← Back to Dashboard</a>
+<h2 style="text-align:center;margin-top:20px;">All Approved (Booked) Events</h2>
+<table>
+    <tr>
+        <th>Event ID</th>
+        <th>Name</th>
+        <th>Date</th>
+        <th>Venue</th>
+        <th>Customer</th>
+        <th>Status</th>
+    </tr>
+    <tr th:each="event : ${approvedEvents}">
+        <td th:text="${event.id}"></td>
+        <td th:text="${event.eventName}"></td>
+        <td th:text="${event.eventDate}"></td>
+        <td th:text="${event.venue}"></td>
+        <td th:text="${event.customerUsername}"></td>
+        <td><span class="status-approved" th:text="${event.status}"></span></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(approvedEvents)}">
+        <td colspan="6" style="text-align:center;color:#ba3646;">No approved events available.</td>
+    </tr>
+</table>
+<script src="/dark-mode.js"></script>
+</body>
+</html>

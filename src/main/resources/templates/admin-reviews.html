@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer Reviews - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .header h1 { 
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .header p { 
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #f5576c;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #f5576c;
+        }
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+        .reviews-grid {
+            display: grid;
+            gap: 20px;
+        }
+        .review-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .review-card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .review-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .user-info h4 {
+            color: #333;
+            margin-bottom: 3px;
+        }
+        .user-info p {
+            color: #666;
+            font-size: 13px;
+        }
+        .rating-stars {
+            font-size: 24px;
+            color: #ffc107;
+        }
+        .review-event {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        .review-event strong {
+            color: #333;
+        }
+        .review-comment {
+            color: #333;
+            line-height: 1.6;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+        .review-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #999;
+            font-size: 13px;
+        }
+        .no-reviews {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 10px;
+            color: #999;
+        }
+        .no-reviews p {
+            font-size: 18px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/admin/dashboard" class="back-link">← Back to Admin Dashboard</a>
+        
+        <div class="header">
+            <h1>⭐ Customer Reviews & Ratings</h1>
+            <p>View feedback from your customers</p>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>Total Reviews</h3>
+                <div class="value" th:text="${reviews.size()}">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Rating</h3>
+                <div class="value">
+                    <span th:if="${!reviews.isEmpty()}" 
+                          th:text="${#numbers.formatDecimal(#aggregates.sum(reviews.![rating]) / reviews.size(), 1, 1)}">0.0</span>
+                    <span th:if="${reviews.isEmpty()}">0.0</span>
+                    <span style="font-size: 20px;">⭐</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>5-Star Reviews</h3>
+                <div class="value" th:text="${#lists.size(reviews.?[rating == 5])}">0</div>
+            </div>
+        </div>
+        
+        <div class="reviews-grid" th:if="${!reviews.isEmpty()}">
+            <div class="review-card" th:each="review : ${reviews}">
+                <div class="review-header">
+                    <div class="review-user">
+                        <div class="user-avatar" th:text="${review.username.substring(0,1).toUpperCase()}">J</div>
+                        <div class="user-info">
+                            <h4 th:text="${review.username}">john_doe</h4>
+                            <p th:text="${#temporals.format(review.createdAt, 'dd MMM yyyy, HH:mm')}">20 Nov 2024, 14:30</p>
+                        </div>
+                    </div>
+                    <div class="rating-stars">
+                        <span th:each="i : ${#numbers.sequence(1, review.rating)}">⭐</span>
+                    </div>
+                </div>
+                
+                <div class="review-event">
+                    <strong>Event:</strong> <span th:text="${review.eventName}">Wedding Event</span>
+                </div>
+                
+                <div class="review-comment" th:text="${review.comment}">
+                    Great service! Everything was perfect and well organized.
+                </div>
+                
+                <div class="review-footer">
+                    <span>Review ID: #<span th:text="${review.id}">123</span></span>
+                    <span>Event ID: #<span th:text="${review.eventId}">456</span></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="no-reviews" th:if="${reviews.isEmpty()}">
+            <div style="font-size: 60px;">📭</div>
+            <p>No reviews yet</p>
+            <p style="font-size: 14px; color: #999;">Reviews will appear here once customers complete their events</p>
+        </div>
+    </div>
+    <script src="/dark-mode.js"></script>
+</body>
+</html>

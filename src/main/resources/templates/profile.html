@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Profile - EventPlanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .profile-header h2 {
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+        .profile-header .role-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .profile-body {
+            padding: 40px;
+        }
+        .info-section {
+            margin-bottom: 30px;
+        }
+        .info-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .info-row {
+            display: flex;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            flex: 0 0 150px;
+            color: #666;
+            font-weight: 600;
+        }
+        .info-value {
+            flex: 1;
+            color: #333;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        .btn-secondary:hover {
+            background: #f8f9ff;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/customer/dashboard" class="back-link" th:if="${user.role.name() == 'CUSTOMER'}">← Back to Dashboard</a>
+        <a href="/admin/dashboard" class="back-link" th:if="${user.role.name() == 'ADMIN'}">← Back to Dashboard</a>
+        
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar">👤</div>
+                <h2 th:text="${user.username}">Username</h2>
+                <span class="role-badge" th:text="${user.role}">CUSTOMER</span>
+            </div>
+            
+            <div class="profile-body">
+                <div class="success-message" th:if="${param.success}">
+                    ✅ Profile updated successfully!
+                </div>
+                
+                <div class="info-section">
+                    <h3>📋 Account Information</h3>
+                    <div class="info-row">
+                        <span class="info-label">Username:</span>
+                        <span class="info-value" th:text="${user.username}">john_doe</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value" th:text="${user.email}">john@example.com</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Account Type:</span>
+                        <span class="info-value" th:text="${user.role}">CUSTOMER</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">User ID:</span>
+                        <span class="info-value" th:text="${user.id}">#12345</span>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="/profile/edit" class="btn btn-primary">✏️ Edit Profile</a>
+                    <a href="/customer/dashboard" class="btn btn-secondary" th:if="${user.role.name() == 'CUSTOMER'}">🏠 Dashboard</a>
+                    <a href="/admin/dashboard" class="btn btn-secondary" th:if="${user.role.name() == 'ADMIN'}">🏠 Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="/dark-mode.js"></script>
+</body>
+</html>

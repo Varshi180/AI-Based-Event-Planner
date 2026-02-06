@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Payment Gateway - EventPlanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .payment-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .payment-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .payment-header h2 { margin-bottom: 5px; }
+        .payment-header p { opacity: 0.9; font-size: 14px; }
+        .payment-body { padding: 30px; }
+        .event-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .event-details h3 { 
+            color: #667eea; 
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: #666; font-size: 14px; }
+        .detail-value { font-weight: 600; color: #333; }
+        .amount-section {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .amount-label { color: #856404; font-size: 14px; margin-bottom: 5px; }
+        .amount-value { 
+            font-size: 36px; 
+            font-weight: bold; 
+            color: #856404;
+        }
+        .payment-methods {
+            margin-bottom: 25px;
+        }
+        .payment-methods h4 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+        }
+        .method-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .method-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .method-option input[type="radio"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+        }
+        .method-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        .pay-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .pay-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .demo-notice {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 8px;
+            color: #004085;
+            font-size: 13px;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #667eea;
+            text-decoration: none;
+        }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <div class="payment-header">
+            <h2>🔒 Secure Payment Gateway</h2>
+            <p>Complete your event booking payment</p>
+        </div>
+        
+        <div class="payment-body">
+            <div class="event-details">
+                <h3>📋 Event Details</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Event Name:</span>
+                    <span class="detail-value" th:text="${event.eventName}">Wedding</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Event Type:</span>
+                    <span class="detail-value" th:text="${event.eventType}">Wedding</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Event Date:</span>
+                    <span class="detail-value" th:text="${event.eventDate}">2024-12-25</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Venue:</span>
+                    <span class="detail-value" th:text="${event.venue}">Grand Hall</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Customer:</span>
+                    <span class="detail-value" th:text="${user.username}">John</span>
+                </div>
+            </div>
+            
+            <div class="amount-section">
+                <div class="amount-label">Total Amount to Pay</div>
+                <div class="amount-value">₹<span th:text="${amount}">10000</span></div>
+            </div>
+            
+            <form id="razorpayForm">
+                <input type="hidden" id="eventId" th:value="${event.id}"/>
+                <input type="hidden" id="razorpayOrderId" th:value="${razorpayOrderId}"/>
+                <input type="hidden" id="razorpayKeyId" th:value="${razorpayKeyId}"/>
+                <input type="hidden" id="amount" th:value="${amount}"/>
+                <input type="hidden" id="userName" th:value="${user.username}"/>
+                <input type="hidden" id="userEmail" th:value="${user.email}"/>
+                
+                <div class="payment-methods">
+                    <h4>Payment via Razorpay (Test Mode)</h4>
+                    <p style="text-align: center; color: #666; font-size: 14px; margin-bottom: 15px;">
+                        Supports: UPI, Cards, Net Banking, Wallets
+                    </p>
+                </div>
+                
+                <button type="button" onclick="initiateRazorpayPayment()" class="pay-button">
+                    🔐 Pay ₹<span th:text="${amount}">10000</span> with Razorpay
+                </button>
+            </form>
+            
+            <div class="demo-notice">
+                ℹ️ <strong>Demo Mode:</strong> This is a virtual payment gateway for demonstration purposes. 
+                No real money will be charged.
+            </div>
+            
+            <a href="/customer/dashboard" class="back-link">← Back to Dashboard</a>
+        </div>
+    </div>
+    
+    <!-- Razorpay Checkout Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        function initiateRazorpayPayment() {
+            const eventId = document.getElementById('eventId').value;
+            const orderId = document.getElementById('razorpayOrderId').value;
+            const keyId = document.getElementById('razorpayKeyId').value;
+            const amount = document.getElementById('amount').value;
+            const userName = document.getElementById('userName').value;
+            const userEmail = document.getElementById('userEmail').value;
+            
+            const options = {
+                "key": keyId,
+                "amount": amount * 100, // Amount in paise
+                "currency": "INR",
+                "name": "EventPlanner",
+                "description": "Event Booking Payment",
+                "order_id": orderId,
+                "handler": function (response) {
+                    // Payment successful
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '/payment/razorpay/success';
+                    
+                    const fields = {
+                        'eventId': eventId,
+                        'razorpayPaymentId': response.razorpay_payment_id,
+                        'razorpayOrderId': response.razorpay_order_id,
+                        'razorpaySignature': response.razorpay_signature
+                    };
+                    
+                    for (const key in fields) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = key;
+                        input.value = fields[key];
+                        form.appendChild(input);
+                    }
+                    
+                    document.body.appendChild(form);
+                    form.submit();
+                },
+                "prefill": {
+                    "name": userName,
+                    "email": userEmail
+                },
+                "theme": {
+                    "color": "#667eea"
+                },
+                "modal": {
+                    "ondismiss": function() {
+                        alert('Payment cancelled. Please try again.');
+                    }
+                }
+            };
+            
+            const rzp = new Razorpay(options);
+            rzp.open();
+        }
+    </script>
+    <script src="/dark-mode.js"></script>
+</body>
+</html>

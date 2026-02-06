@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Write Review - EventPlanner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .review-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .review-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .review-header h2 { margin-bottom: 5px; }
+        .review-header p { opacity: 0.9; font-size: 14px; }
+        .review-body { padding: 35px; }
+        .event-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .event-info h3 {
+            color: #f5576c;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .event-info p {
+            color: #666;
+            margin: 5px 0;
+        }
+        .rating-section {
+            margin-bottom: 25px;
+        }
+        .rating-section label {
+            display: block;
+            margin-bottom: 15px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .star-rating {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        .star-rating input[type="radio"] {
+            display: none;
+        }
+        .star-rating label {
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #ddd;
+        }
+        .star-rating input[type="radio"]:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #ffc107;
+        }
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: center;
+        }
+        .comment-section {
+            margin-bottom: 25px;
+        }
+        .comment-section label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .comment-section textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s;
+        }
+        .comment-section textarea:focus {
+            outline: none;
+            border-color: #f5576c;
+            box-shadow: 0 0 0 3px rgba(245, 87, 108, 0.1);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+        .btn-secondary {
+            background: white;
+            color: #f5576c;
+            border: 2px solid #f5576c;
+        }
+        .btn-secondary:hover {
+            background: #fff5f7;
+        }
+        .rating-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+    <script>
+        function updateRatingText() {
+            const ratings = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+            const selected = document.querySelector('input[name="rating"]:checked');
+            const text = document.getElementById('rating-text');
+            if (selected) {
+                text.textContent = ratings[selected.value] + ' (' + selected.value + ' stars)';
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="review-container">
+        <div class="review-header">
+            <button class="back-btn" onclick="window.location='/customer/dashboard'">← Back</button>
+            <h2>⭐ Write Your Review</h2>
+            <p>Share your experience with us</p>
+        </div>
+        
+        <div class="review-body">
+            <div class="event-info">
+                <h3>📋 Event Details</h3>
+                <p><strong>Event:</strong> <span th:text="${event.eventName}">Wedding</span></p>
+                <p><strong>Date:</strong> <span th:text="${event.eventDate}">2024-12-25</span></p>
+                <p><strong>Type:</strong> <span th:text="${event.eventType}">Wedding</span></p>
+            </div>
+            
+            <form action="/review/submit" method="post">
+                <input type="hidden" name="eventId" th:value="${event.id}"/>
+                
+                <div class="rating-section">
+                    <label>How would you rate your experience?</label>
+                    <div class="star-rating">
+                        <input type="radio" name="rating" value="5" id="star5" required onchange="updateRatingText()"/>
+                        <label for="star5">⭐</label>
+                        <input type="radio" name="rating" value="4" id="star4" onchange="updateRatingText()"/>
+                        <label for="star4">⭐</label>
+                        <input type="radio" name="rating" value="3" id="star3" onchange="updateRatingText()"/>
+                        <label for="star3">⭐</label>
+                        <input type="radio" name="rating" value="2" id="star2" onchange="updateRatingText()"/>
+                        <label for="star2">⭐</label>
+                        <input type="radio" name="rating" value="1" id="star1" onchange="updateRatingText()"/>
+                        <label for="star1">⭐</label>
+                    </div>
+                    <div class="rating-text" id="rating-text">Click on stars to rate</div>
+                </div>
+                
+                <div class="comment-section">
+                    <label>Tell us about your experience</label>
+                    <textarea name="comment" 
+                              placeholder="Share details about the event planning, service quality, venue, etc..." 
+                              required></textarea>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">📝 Submit Review</button>
+                    <a href="/customer/dashboard" class="btn btn-secondary">❌ Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

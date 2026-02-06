@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Timeline</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .navbar {
+            background: rgba(255,255,255,0.95);
+            color: #667eea;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .navbar h1 { font-size: 1.8rem; }
+        .back-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .event-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .event-title {
+            font-size: 1.8rem;
+            color: #333;
+        }
+        .event-status {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d1ecf1; color: #0c5460; }
+        .status-paid { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .status-reviewed { background: #d4edda; color: #155724; }
+        
+        .timeline {
+            position: relative;
+            padding-left: 50px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -38px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #667eea;
+            z-index: 1;
+        }
+        .timeline-item.completed::before {
+            background: #667eea;
+            border-color: #667eea;
+        }
+        .timeline-item.active::before {
+            background: #ffc107;
+            border-color: #ffc107;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+        }
+        .timeline-item.completed .timeline-content {
+            border-left-color: #28a745;
+        }
+        .timeline-item.active .timeline-content {
+            border-left-color: #ffc107;
+            background: #fff8e1;
+        }
+        .timeline-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .timeline-desc {
+            color: #666;
+            line-height: 1.6;
+        }
+        .timeline-date {
+            color: #999;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        .next-steps {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        .next-steps h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        .next-steps ul {
+            list-style: none;
+            padding: 0;
+        }
+        .next-steps li {
+            padding: 10px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        .next-steps li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        .action-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📍 Event Journey Timeline</h1>
+        <button class="back-btn" onclick="window.location='/customer/dashboard'">← Back</button>
+    </div>
+    
+    <div class="container">
+        <div class="event-card" th:each="event : ${events}">
+            <div class="event-header">
+                <h2 class="event-title" th:text="${event.eventName}">Event Name</h2>
+                <span class="event-status"
+                      th:classappend="${event.status == 'PAID'} ? 'status-paid' : 
+                                     (${event.status == 'APPROVED'} ? 'status-approved' : 
+                                     (${event.status == 'REJECTED'} ? 'status-rejected' : 
+                                     (${event.status == 'REVIEWED'} ? 'status-reviewed' : 'status-pending')))"
+                      th:text="${event.status}">STATUS</span>
+            </div>
+            
+            <div class="timeline">
+                <!-- Step 1: Booking Created -->
+                <div class="timeline-item completed">
+                    <div class="timeline-content">
+                        <div class="timeline-title">
+                            ✅ Booking Created
+                        </div>
+                        <div class="timeline-desc">
+                            You successfully submitted your event booking request.
+                            <br><strong>Event:</strong> <span th:text="${event.eventName}">-</span>
+                            <br><strong>Package:</strong> <span th:text="${event.eventType}">-</span>
+                            <br><strong>Date:</strong> <span th:text="${event.eventDate}">-</span>
+                            <br><strong>Venue:</strong> <span th:text="${event.venue}">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Admin Review -->
+                <div class="timeline-item" 
+                     th:classappend="${event.status == 'PENDING'} ? 'active' : 'completed'">
+                    <div class="timeline-content">
+                        <div class="timeline-title">
+                            <span th:if="${event.status == 'PENDING'}">⏳</span>
+                            <span th:unless="${event.status == 'PENDING'}">✅</span>
+                            Admin Review
+                        </div>
+                        <div class="timeline-desc">
+                            <span th:if="${event.status == 'PENDING'}">
+                                Your booking is under review by our admin team. You'll be notified once approved.
+                            </span>
+                            <span th:if="${event.status == 'APPROVED' or event.status == 'PAID' or event.status == 'REVIEWED'}">
+                                Your booking has been approved by the admin!
+                            </span>
+                            <span th:if="${event.status == 'REJECTED'}">
+                                Unfortunately, your booking was not approved.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Payment -->
+                <div class="timeline-item" 
+                     th:if="${event.status != 'REJECTED'}"
+                     th:classappend="${event.status == 'APPROVED'} ? 'active' : (${event.status == 'PAID' or event.status == 'REVIEWED'} ? 'completed' : '')">
+                    <div class="timeline-content">
+                        <div class="timeline-title">
+                            <span th:if="${event.status == 'APPROVED'}">💳</span>
+                            <span th:if="${event.status == 'PAID' or event.status == 'REVIEWED'}">✅</span>
+                            <span th:if="${event.status == 'PENDING'}">⏸️</span>
+                            Payment
+                        </div>
+                        <div class="timeline-desc">
+                            <span th:if="${event.status == 'APPROVED'}">
+                                Your booking is approved! Please proceed with payment to confirm.
+                            </span>
+                            <span th:if="${event.status == 'PAID' or event.status == 'REVIEWED'}">
+                                Payment completed successfully!
+                            </span>
+                            <span th:if="${event.status == 'PENDING'}">
+                                Payment will be available after admin approval.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Event Day -->
+                <div class="timeline-item" 
+                     th:if="${event.status == 'PAID' or event.status == 'REVIEWED'}"
+                     th:classappend="${eventCompletedMap[event.id]} ? 'completed' : 'active'">
+                    <div class="timeline-content">
+                        <div class="timeline-title">
+                            <span th:if="${eventCompletedMap[event.id]}">✅</span>
+                            <span th:unless="${eventCompletedMap[event.id]}">🎉</span>
+                            Event Day
+                        </div>
+                        <div class="timeline-desc">
+                            <span th:if="${eventCompletedMap[event.id]}">
+                                Your event on <strong th:text="${event.eventDate}">date</strong> has been completed!
+                            </span>
+                            <span th:unless="${eventCompletedMap[event.id]}">
+                                Your event is scheduled for <strong th:text="${event.eventDate}">date</strong>.
+                                We're excited to make it memorable!
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 5: Review -->
+                <div class="timeline-item" 
+                     th:if="${(event.status == 'PAID' or event.status == 'REVIEWED') and eventCompletedMap[event.id]}"
+                     th:classappend="${event.status == 'REVIEWED'} ? 'completed' : 'active'">
+                    <div class="timeline-content">
+                        <div class="timeline-title">
+                            <span th:if="${event.status == 'REVIEWED'}">✅</span>
+                            <span th:unless="${event.status == 'REVIEWED'}">⭐</span>
+                            Share Your Experience
+                        </div>
+                        <div class="timeline-desc">
+                            <span th:if="${event.status == 'REVIEWED'}">
+                                Thank you for your review!
+                            </span>
+                            <span th:unless="${event.status == 'REVIEWED'}">
+                                Your event is complete! Share your experience with us.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Next Steps -->
+            <div class="next-steps" th:if="${event.status != 'REJECTED' and event.status != 'REVIEWED'}">
+                <h3>📋 Next Steps</h3>
+                <ul>
+                    <li th:if="${event.status == 'PENDING'}">
+                        Wait for admin approval (usually within 24 hours)
+                    </li>
+                    <li th:if="${event.status == 'PENDING'}">
+                        Check your email for updates
+                    </li>
+                    <li th:if="${event.status == 'APPROVED'}">
+                        Complete payment to confirm your booking
+                    </li>
+                    <li th:if="${event.status == 'APPROVED'}">
+                        <a th:href="@{/payment(eventId=${event.id})}" class="action-btn">💳 Pay Now</a>
+                    </li>
+                    <li th:if="${event.status == 'PAID' and !eventCompletedMap[event.id]}">
+                        Prepare for your event on <span th:text="${event.eventDate}">date</span>
+                    </li>
+                    <li th:if="${event.status == 'PAID' and !eventCompletedMap[event.id]}">
+                        Contact us if you need any changes
+                    </li>
+                    <li th:if="${event.status == 'PAID' and eventCompletedMap[event.id]}">
+                        Your event is complete! Consider leaving a review.
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div th:if="${#lists.isEmpty(events)}" class="event-card">
+            <p style="text-align:center; color:#999; padding:40px;">
+                No events found. <a href="/customer/book-event" style="color:#667eea;">Book your first event!</a>
+            </p>
+        </div>
+    </div>
+    
+    <script src="/dark-mode.js"></script>
+</body>
+</html>
